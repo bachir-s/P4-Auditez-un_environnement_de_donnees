@@ -1,0 +1,88 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+hide methods
+hide stereotypes
+
+title Modèle en étoile - Schéma de vente
+
+' ============================
+' TABLES DE DIMENSIONS
+' ============================
+entity "dim_calendrier" as dim_calendrier {
+  + calendrier_id : INT <<PK>>
+  --
+  annee : INT
+  mois : INT
+  jour : INT
+  mois_nom : VARCHAR(20)
+  annee_mois : INT
+  jour_semaine : INT
+  trimestre : VARCHAR(5)
+}
+
+entity "dim_client" as dim_client {
+  + client_id : VARCHAR(50) <<PK>>
+  --
+  date_inscription : DATETIME
+}
+
+entity "dim_employe" as dim_employe {
+  + employe_id : VARCHAR(50) <<PK>>
+  --
+  login_employe : VARCHAR(100)
+  prenom : VARCHAR(100)
+  nom : VARCHAR(100)
+  date_debut : DATE
+  hash_mdp : VARCHAR(255)
+  email : VARCHAR(150)
+}
+
+entity "dim_produit" as dim_produit {
+  + produit_id : BIGINT <<PK>>
+  --
+  categorie : VARCHAR(100)
+  rayon : VARCHAR(100)
+  libelle_produit : VARCHAR(255)
+  prix_unitaire : DECIMAL(10,2)
+}
+
+' ============================
+' TABLE DE FAITS
+' ============================
+entity "fact_vente_detail" as fact_vente_detail {
+  + vente_detail_id : VARCHAR(100) <<PK>>
+  --
+  client_id : VARCHAR(50)
+  employe_id : VARCHAR(50)
+  produit_id : BIGINT
+  calendrier_id : INT
+  ticket_id : VARCHAR(50)
+  --
+  <<FK>> fk_vente_client → dim_client(client_id)
+  <<FK>> fk_vente_employe → dim_employe(employe_id)
+  <<FK>> fk_vente_produit → dim_produit(produit_id)
+  <<FK>> fk_vente_calendrier → dim_calendrier(calendrier_id)
+}
+
+' ============================
+' RELATIONS
+' ============================
+fact_vente_detail }o--|| dim_client : "client_id"
+fact_vente_detail }o--|| dim_employe : "employe_id"
+fact_vente_detail }o--|| dim_produit : "produit_id"
+fact_vente_detail }o--|| dim_calendrier : "calendrier_id"
+
+' ============================
+' INDEX
+' ============================
+note bottom of fact_vente_detail
+INDEXES :
+- idx_fact_vente_calendrier_id (calendrier_id)
+- idx_fact_vente_client_id (client_id)
+- idx_fact_vente_employe_id (employe_id)
+- idx_fact_vente_produit_id (produit_id)
+- idx_fact_vente_ticket_id (ticket_id)
+end note
+
+@enduml
